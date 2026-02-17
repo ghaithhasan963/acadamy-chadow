@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>الملف الشخصي</title><link rel="stylesheet" href="../assets/css/style.css"/></head>
+<body>
+<header class="topbar"><div class="nav"><div class="brand">الملف الشخصي</div><div class="links"><a href="dashboard.html">لوحة التحكم</a><a href="orders.html">طلباتي</a></div></div></header>
+<main class="container"><article class="card reveal"><form id="profileForm"><div class="grid grid-2"><div><label>الاسم</label><input name="full_name"/></div><div><label>الهاتف</label><input name="phone"/></div></div><label>العنوان</label><input name="address"/><label>تفاصيل</label><textarea name="address_details"></textarea><div class="grid grid-2"><div><label>كلمة المرور الحالية</label><input type="password" name="current_password"/></div><div><label>كلمة المرور الجديدة</label><input type="password" name="new_password"/></div></div><button>حفظ التعديلات</button></form></article></main>
+<script src="../assets/js/app.js"></script>
+<script>
+protectPage('consumer');
+profileForm.onsubmit = async (e)=>{
+  e.preventDefault();
+  try{ await api('/users/consumer/profile', { method:'PUT', body: JSON.stringify(Object.fromEntries(new FormData(profileForm))) }); showToast('تم حفظ التعديلات'); }
+  catch(err){ showToast(err.message,'error'); }
+};
+</script>
+</body></html>

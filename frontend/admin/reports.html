@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>إدارة البلاغات</title><link rel="stylesheet" href="../assets/css/style.css"/></head>
+<body>
+<header class="topbar"><div class="nav"><div class="brand">إدارة البلاغات</div><div class="links"><a href="dashboard.html">لوحة المشرف</a></div></div></header>
+<main class="container"><section id="reportsList" class="grid grid-2"></section></main>
+<script src="../assets/js/app.js"></script>
+<script>
+protectPage('admin');
+async function updateStatus(id, status){
+  try{ await api(`/reports/${id}`, { method:'PUT', body: JSON.stringify({ status }) }); showToast('تم التحديث'); }
+  catch(err){ showToast(err.message,'error'); }
+}
+async function loadReports(){
+  try{
+    const reports = await api('/reports');
+    reportsList.innerHTML = reports.map(r=>`
+      <article class='card reveal visible'>
+        <h3>بلاغ #${r.id}</h3>
+        <p>${r.reason}</p>
+        <label>الحالة</label>
+        <select onchange='updateStatus(${r.id}, this.value)'>
+          <option value='open' ${r.status==='open'?'selected':''}>open</option>
+          <option value='resolved' ${r.status==='resolved'?'selected':''}>resolved</option>
+        </select>
+      </article>
+    `).join('');
+  }catch(err){ showToast(err.message,'error'); }
+}
+loadReports();
+</script>
+</body></html>

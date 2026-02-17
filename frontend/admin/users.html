@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>إدارة المستخدمين</title><link rel="stylesheet" href="../assets/css/style.css"/></head>
+<body>
+<header class="topbar"><div class="nav"><div class="brand">إدارة المستخدمين</div><div class="links"><a href="dashboard.html">لوحة المشرف</a></div></div></header>
+<main class="container"><article class="card table-wrap"><table><thead><tr><th>#</th><th>الاسم</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="usersBody"></tbody></table></article></main>
+<script src="../assets/js/app.js"></script>
+<script>
+protectPage('admin');
+async function loadUsers(){
+  try{
+    const users = await api('/admin/users');
+    usersBody.innerHTML = users.map(u=>`
+      <tr>
+        <td>${u.id}</td><td>${u.full_name}</td><td>${u.role}</td><td>${u.is_active?'<span class="badge success">active</span>':'<span class="badge danger">suspended</span>'}</td>
+        <td>
+          <div class='actions'>
+            <button onclick='suspendUser(${u.id})'>تعليق</button>
+            <button class='btn ghost' onclick='unsuspendUser(${u.id})'>إلغاء التعليق</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }catch(err){ showToast(err.message,'error'); }
+}
+async function suspendUser(id){ await api(`/admin/users/${id}/suspend`, { method:'POST', body: JSON.stringify({ reason:'manual' }) }); showToast('تم التعليق'); loadUsers(); }
+async function unsuspendUser(id){ await api(`/admin/users/${id}/unsuspend`, { method:'DELETE' }); showToast('تم فك التعليق'); loadUsers(); }
+loadUsers();
+</script>
+</body></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>طلباتي</title><link rel="stylesheet" href="../assets/css/style.css"/></head>
+<body>
+<header class="topbar"><div class="nav"><div class="brand">طلباتي</div><div class="links"><a href="dashboard.html">لوحة التحكم</a><a href="profile.html">الملف الشخصي</a></div></div></header>
+<main class="container"><article class="card table-wrap reveal"><table><thead><tr><th>#</th><th>المورد</th><th>الكمية</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="ordersTable"></tbody></table></article></main>
+<script src="../assets/js/app.js"></script>
+<script>
+protectPage('consumer');
+async function loadOrders(){
+  try{
+    const orders = await api('/orders/consumer');
+    ordersTable.innerHTML = orders.map(o=>`
+      <tr>
+        <td>${o.id}</td><td>${o.supplier_name}</td><td>${o.quantity}</td><td>${statusBadge(o.status)}</td>
+        <td>${o.status==='pending'?`<button class='btn danger' onclick='cancelOrder(${o.id})'>إلغاء</button>`:'-'}</td>
+      </tr>
+    `).join('');
+  }catch(err){ showToast(err.message,'error'); }
+}
+async function cancelOrder(id){
+  try{ await api(`/orders/${id}/cancel`, { method:'PUT' }); showToast('تم الإلغاء'); loadOrders(); }
+  catch(err){ showToast(err.message,'error'); }
+}
+loadOrders();
+setInterval(loadOrders, 30000);
+</script>
+</body></html>

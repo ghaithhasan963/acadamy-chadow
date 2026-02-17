@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>لوحة المشرف</title><link rel="stylesheet" href="../assets/css/style.css"/></head>
+<body>
+<header class="topbar"><div class="nav"><div class="brand">لوحة المشرف</div><div class="links"><a href="users.html">المستخدمون</a><a href="reports.html">البلاغات</a></div></div></header>
+<main class="container"><section class="grid grid-3" id="stats"></section></main>
+<script src="../assets/js/app.js"></script>
+<script>
+protectPage('admin');
+api('/admin/stats').then((s)=>{
+  stats.innerHTML = `
+    <article class='card reveal visible'><div class='muted'>إجمالي المستخدمين</div><div class='kpi'>${s.total_users}</div></article>
+    <article class='card reveal visible'><div class='muted'>إجمالي الطلبات</div><div class='kpi'>${s.total_orders}</div></article>
+    <article class='card reveal visible'><div class='muted'>طلبات pending</div><div class='kpi'>${s.pending_orders}</div></article>
+  `;
+}).catch(e=>showToast(e.message,'error'));
+</script>
+</body></html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>لوحة المستهلك</title><link rel="stylesheet" href="../assets/css/style.css"/></head>
+<body>
+<header class="topbar"><div class="nav"><div class="brand">لوحة المستهلك</div><div class="links"><a href="orders.html">طلباتي</a><a href="profile.html">الملف الشخصي</a><button onclick="logout()">خروج</button></div></div></header>
+<main class="container">
+  <section class="grid grid-3">
+    <article class="card reveal"><div class="muted">الموردون الحاليون</div><div id="suppliersCount" class="kpi">0</div></article>
+    <article class="card reveal"><div class="muted">تحديث البيانات</div><div class="kpi">30s</div></article>
+    <article class="card reveal"><div class="muted">الحالة</div><span class="badge success">نشط</span></article>
+  </section>
+
+  <section class="card reveal" style="margin-top:12px;">
+    <h3>فلترة الموردين</h3>
+    <div class="grid grid-2">
+      <div><label>المنطقة</label><input id="region" placeholder="مثال: بيروت"/></div>
+      <div><label>التوفر</label><select id="available"><option value="1">متاح فقط</option><option value="">الكل</option></select></div>
+    </div>
+    <div class="actions"><button onclick="loadSuppliers()">تطبيق</button></div>
+  </section>
+
+  <section id="suppliersList" class="grid grid-3" style="margin-top:12px;"></section>
+</main>
+<script src="../assets/js/app.js"></script>
+<script>
+protectPage('consumer');
+
+async function loadSuppliers(){
+  try{
+    const qs = new URLSearchParams();
+    if(region.value.trim()) qs.set('region', region.value.trim());
+    if(available.value) qs.set('available', available.value);
+    const data = await api('/users/suppliers?'+qs.toString());
+    suppliersCount.textContent = data.length;
+    suppliersList.innerHTML = data.map(s=>`
+      <article class='card reveal visible'>
+        <h3>${s.full_name}</h3>
+        <p class='muted'>المناطق: ${(s.regions||[]).join('، ')}</p>
+        <p>الكمية: <strong>${s.available_quantity}</strong></p>
+        <p>التقييم: ${statusBadge('accepted')}</p>
+        <div class='actions'><button onclick='createOrder(${s.id})'>طلب</button></div>
+      </article>
+    `).join('') || '<article class="card">لا يوجد موردون حالياً.</article>';
+  }catch(err){ showToast(err.message,'error'); }
+}
+
+async function createOrder(supplierId){
+  const quantity = prompt('الكمية المطلوبة؟');
+  if(!quantity) return;
+  try{
+    await api('/orders', { method:'POST', body: JSON.stringify({ supplier_id: supplierId, quantity: Number(quantity) }) });
+    showToast('تم إرسال الطلب');
+  }catch(err){ showToast(err.message,'error'); }
+}
+
+loadSuppliers();
+setInterval(loadSuppliers, 30000);
+</script>
+</body></html>

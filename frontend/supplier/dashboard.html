@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>لوحة المورد</title><link rel="stylesheet" href="../assets/css/style.css"/></head>
+<body>
+<header class="topbar"><div class="nav"><div class="brand">لوحة المورد</div><div class="links"><a href="orders.html">الطلبات</a><a href="profile.html">الملف الشخصي</a><button onclick="logout()">خروج</button></div></div></header>
+<main class="container">
+  <section class="grid grid-2">
+    <article class="card reveal">
+      <h3>إدارة التوفر والكمية</h3>
+      <div class="actions"><button onclick="toggleAvailability()">تبديل متاح/غير متاح</button></div>
+      <form id="quantityForm" style="margin-top:10px;"><label>الكمية المتوفرة</label><input type="number" name="available_quantity" min="0" required/><button>تحديث الكمية</button></form>
+    </article>
+    <article class="card soft reveal"><h3>ملاحظات</h3><p class="muted">الطلبات المعلقة تظهر بالأسفل مع وقت انتهاء الطلب (10 دقائق).</p><span class="badge warning">تحديث تلقائي 30s</span></article>
+  </section>
+  <section id="pendingOrders" class="grid grid-2" style="margin-top:12px;"></section>
+</main>
+<script src="../assets/js/app.js"></script>
+<script>
+protectPage('supplier');
+quantityForm.onsubmit = async (e)=>{
+  e.preventDefault();
+  try{ await api('/users/supplier/quantity', { method:'PUT', body: JSON.stringify(Object.fromEntries(new FormData(quantityForm))) }); showToast('تم تحديث الكمية'); }
+  catch(err){ showToast(err.message,'error'); }
+};
+async function toggleAvailability(){
+  try{ await api('/users/supplier/toggle-availability', { method:'PUT' }); showToast('تم تبديل حالة التوفر'); }
+  catch(err){ showToast(err.message,'error'); }
+}
+async function handleOrder(id, type){
+  try{ await api(`/orders/${id}/${type}`, { method:'PUT' }); showToast(type==='accept'?'تم القبول':'تم الرفض'); loadPendingOrders(); }
+  catch(err){ showToast(err.message,'error'); }
+}
+async function loadPendingOrders(){
+  try{
+    const orders = await api('/orders/supplier');
+    const pending = orders.filter(o=>o.status==='pending');
+    pendingOrders.innerHTML = pending.map(o=>`
+      <article class='card reveal visible'>
+        <h3>طلب #${o.id}</h3>
+        <p>العميل: <strong>${o.consumer_name}</strong></p>
+        <p>الكمية: <strong>${o.quantity}</strong></p>
+        <p class='muted'>ينتهي: ${new Date(o.expires_at).toLocaleString('ar-LB')}</p>
+        <div class='actions'><button onclick='handleOrder(${o.id},"accept")'>قبول</button><button class='btn danger' onclick='handleOrder(${o.id},"reject")'>رفض</button></div>
+      </article>
+    `).join('') || '<article class="card">لا توجد طلبات معلقة.</article>';
+  }catch(err){ showToast(err.message,'error'); }
+}
+loadPendingOrders();
+setInterval(loadPendingOrders,30000);
+</script>
+</body></html>
