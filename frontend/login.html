@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تسجيل الدخول</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar"><div class="nav"><strong>تسجيل الدخول</strong><div class="links"><a href="index.html">الرئيسية</a></div></div></header>
+  <main class="container">
+    <section class="grid grid-2">
+      <div class="card">
+        <h2>الدخول إلى الحساب</h2>
+        <p class="muted">أدخل بريدك الإلكتروني وكلمة المرور.</p>
+        <form id="loginForm">
+          <label>البريد الإلكتروني</label>
+          <input name="email" type="email" required />
+          <label>كلمة المرور</label>
+          <input name="password" type="password" required />
+          <button type="submit">دخول</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>ليس لديك حساب؟</h3>
+        <p class="muted">اختر نوع الحساب المناسب للبدء.</p>
+        <div class="actions">
+          <a class="btn" href="register-consumer.html">تسجيل مستهلك</a>
+          <a class="btn secondary" href="register-supplier.html">تسجيل مورد</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const payload = Object.fromEntries(new FormData(e.target));
+        const data = await api('/auth/login', { method: 'POST', body: JSON.stringify(payload) });
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('role', data.user.role);
+        location.href = data.user.role === 'supplier' ? 'supplier/dashboard.html' : 'consumer/dashboard.html';
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

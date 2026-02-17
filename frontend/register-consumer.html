@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تسجيل مستهلك</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<header class="topbar"><div class="nav"><strong>تسجيل مستهلك</strong><div class="links"><a href="index.html">الرئيسية</a><a href="login.html">تسجيل الدخول</a></div></div></header>
+<main class="container">
+  <div class="card">
+    <form id="consumerForm">
+      <div class="grid grid-2">
+        <div><label>الاسم الكامل</label><input name="full_name" required/></div>
+        <div><label>البريد الإلكتروني</label><input name="email" type="email" required/></div>
+        <div><label>رقم الهاتف</label><input name="phone" required/></div>
+        <div><label>كلمة المرور</label><input name="password" type="password" minlength="6" required/></div>
+      </div>
+      <label>العنوان</label><input name="address" required/>
+      <label>تفاصيل إضافية</label><textarea name="address_details"></textarea>
+      <button>إنشاء حساب</button>
+    </form>
+  </div>
+</main>
+<script src="assets/js/app.js"></script>
+<script>
+  consumerForm.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const payload = Object.fromEntries(new FormData(consumerForm));
+      await api('/auth/register/consumer', { method: 'POST', body: JSON.stringify(payload) });
+      showToast('تم إنشاء حساب المستهلك بنجاح');
+      setTimeout(()=> location.href='login.html', 900);
+    } catch (err) { showToast(err.message, 'error'); }
+  };
+</script>
+</body>
+</html>
