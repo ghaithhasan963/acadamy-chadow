@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تسجيل مورد</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<header class="topbar"><div class="nav"><strong>تسجيل مورد</strong><div class="links"><a href="index.html">الرئيسية</a><a href="login.html">تسجيل الدخول</a></div></div></header>
+<main class="container">
+  <div class="card">
+    <form id="supplierForm" enctype="multipart/form-data">
+      <div class="grid grid-2">
+        <div><label>الاسم الكامل</label><input name="full_name" required /></div>
+        <div><label>البريد الإلكتروني</label><input name="email" type="email" required /></div>
+        <div><label>رقم الهاتف</label><input name="phone" required /></div>
+        <div><label>كلمة المرور</label><input name="password" type="password" minlength="6" required /></div>
+        <div><label>المناطق (مفصولة بفواصل)</label><input name="regions" placeholder="بيروت, جبل لبنان" required /></div>
+        <div><label>سعة الخزان</label><input name="tank_capacity" type="number" min="1" required /></div>
+        <div><label>الكمية المتوفرة</label><input name="available_quantity" type="number" min="1" required /></div>
+        <div><label>رقم لوحة السيارة</label><input name="license_plate" required /></div>
+      </div>
+      <label>صورة الصهريج</label><input name="truck_image" type="file" accept="image/*" />
+      <button>إنشاء حساب مورد</button>
+    </form>
+  </div>
+</main>
+<script src="assets/js/app.js"></script>
+<script>
+  supplierForm.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api('/auth/register/supplier', { method: 'POST', body: new FormData(supplierForm) });
+      showToast('تم إنشاء حساب المورد بنجاح');
+      setTimeout(() => location.href = 'login.html', 900);
+    } catch (err) { showToast(err.message, 'error'); }
+  };
+</script>
+</body>
+</html>
